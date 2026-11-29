@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz Néolithique</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, learning for a 6e student
+   IDEA the course binder: handwriting, green underline for right, pink highlighter for to-revise
+   PICTURE a band of Çatal Höyük mudbrick rooftops with ladders, then the question card itself
+   COLOUR clay ochre field, dark earth ink, green (juste), pink highlighter (à revoir)
+   TYPE Patrick Hand + Nunito
+   LAYOUT clay band with title over rooftops; below, quiz cards grid, or one large question card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1511);--ink:light-dark(#2a1d14,#f3e8dc);--soft:light-dark(#6b5646,#bba795);--clay:light-dark(#c8743a,#8a4a22);--clay2:light-dark(#e09a5c,#a65e30);--clay3:light-dark(#f4c896,#5e3418);--panel:light-dark(#fbf3ea,#261d17);--line:light-dark(#ead8c4,#3d2f25);--ok:light-dark(#2f8f3e,#5cc26b);--okbg:light-dark(#e6f5e8,#17301b);--ko:light-dark(#d02f4f,#ff6f8c);--kobg:light-dark(#ffe6ee,#3a1720);--pink:light-dark(#ff4fa3,#ff6fb5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+header{background:var(--clay);color:#fff8ef;position:relative;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2rem)}
+header .wrap{position:relative;z-index:1;padding-bottom:110px}
+h1{font:400 clamp(38px,6vw,56px)/1.05 "Patrick Hand",cursive;margin:0;letter-spacing:-.01em}
+header p{margin:.4rem 0 0;font-size:17px;max-width:36em;color:#fff3e4}
+#roofs{position:absolute;left:0;right:0;bottom:0;height:130px;width:100%}
+main{padding-block:28px 56px}
+h2{font:400 32px/1.1 "Patrick Hand",cursive;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.qcard{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:transform .15s,border-color .15s}
+.qcard:hover,.qcard:focus-visible{border-color:var(--clay);transform:translateY(-2px);outline:none}
+.qcard .num{font:400 40px/1 "Patrick Hand",cursive;color:var(--clay)}
+.qcard b{font-size:18px;line-height:1.25}
+.qcard small{color:var(--soft);font-size:14px}
+.qcard .best{margin-top:auto;font-weight:800;font-size:15px}
+.bilan{margin-top:34px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:720px){.bilan{grid-template-columns:minmax(0,1fr)}}
+.fiche{border-left:5px solid var(--pink);background:var(--panel);border-radius:0 12px 12px 0;padding:12px 16px;margin:0 0 10px}
+.fiche h3{margin:0 0 4px;font-size:17px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fiche h3 span{color:var(--soft);font-weight:600;font-size:14px;white-space:nowrap}
+.fiche p{margin:0;font-size:16px}
+.fiche.okf{border-left-color:var(--ok)}
+.hl{background:color-mix(in srgb,var(--pink) 30%,transparent);padding:0 .15em;border-radius:3px}
+.muted{color:var(--soft)}
+#quiz{max-width:780px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.top .t{font:400 24px/1.1 "Patrick Hand",cursive;flex:1}
+.link{background:none;border:0;color:var(--clay);font:inherit;font-weight:800;cursor:pointer;padding:8px 0;min-height:44px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--clay);border-radius:99px;transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:15px;color:var(--soft);margin:6px 0 18px;font-weight:600}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px)}
+.tag{display:inline-block;font-size:14px;font-weight:800;color:var(--clay);margin-bottom:6px}
+.question{font:400 clamp(26px,4vw,34px)/1.2 "Patrick Hand",cursive;margin:0 0 20px}
+.choices{display:grid;gap:10px}
+.choices.vf{grid-template-columns:1fr 1fr}
+.ch{font:inherit;font-weight:600;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 16px;min-height:52px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.ch:hover:not(:disabled){border-color:var(--clay)}
+.ch .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:800;font-size:15px}
+.ch:disabled{cursor:default}
+.ch.good{border-color:var(--ok);background:var(--okbg)}
+.ch.good .k{background:var(--ok);color:#fff}
+.ch.bad{border-color:var(--ko);background:var(--kobg)}
+.ch.bad .k{background:var(--ko);color:#fff}
+.ch.dim{opacity:.55}
+.fb{margin-top:18px;border-radius:14px;padding:14px 18px}
+.fb.ok{background:var(--okbg);border:2px solid var(--ok)}
+.fb.ko{background:var(--kobg);border:2px solid var(--ko)}
+.fb strong{display:block;font:400 26px/1.1 "Patrick Hand",cursive;margin-bottom:4px}
+.fb.ok strong{color:var(--ok)}
+.fb.ko strong{color:var(--ko)}
+.fb p{margin:4px 0 0}
+.fb .rev{font-size:15px;font-weight:700;margin-top:8px}
+.btn{font:inherit;font-weight:800;background:var(--clay);color:#fff;border:0;border-radius:12px;padding:12px 22px;min-height:48px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:transparent;color:var(--clay);border:2px solid var(--clay)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
+.score{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-bottom:18px}
+.big{font:400 clamp(64px,12vw,96px)/1 "Patrick Hand",cursive;color:var(--clay);white-space:nowrap}
+.big small{font-size:.45em;color:var(--soft)}
+.errs{margin:0;padding:0;list-style:none}
+.errs li{border-bottom:1px solid var(--line);padding:10px 0;font-size:16px}
+.errs li b{display:block}
+.errs .ans{color:var(--ok);font-weight:700}
+.errs .mine{color:var(--ko);text-decoration:line-through}
+@media(max-width:480px){.choices.vf{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div class="wrap">
+    <h1>Le Néolithique : vérifie ce que tu sais</h1>
+    <p>5 quiz de 20 questions sur les pages 16, 17 et 18 du cours. À chaque erreur, tu as la correction tout de suite. À la fin, tu sais exactement quoi revoir.</p>
+  </div>
+  <svg id="roofs" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+</header>
+
+<main class="wrap">
+  <section id="home">
+    <h2>Choisis un quiz</h2>
+    <div class="grid" id="list"></div>
+    <div class="bilan">
+      <div>
+        <h2>Ce que tu dois revoir</h2>
+        <div id="global"></div>
+      </div>
+      <div>
+        <h2>Les notions du cours</h2>
+        <p class="muted" style="margin-top:0">Chaque question est liée à une de ces notions. Quand tu te trompes, elle passe en rose dans ton bilan.</p>
+        <div id="allnotions"></div>
+      </div>
+    </div>
+  </section>
+  <section id="quiz" hidden></section>
+</main>
+
+<script>
+{
+const N={
+n1:{t:"Avant le Néolithique : les nomades",p:"page 16",f:"Depuis le début de l'humanité, les hommes sont <span class=hl>nomades</span> : ils se déplacent et vivent de la <span class=hl>chasse, de la pêche et de la cueillette</span>."},
+n2:{t:"Définition du Néolithique",p:"page 16",f:"Du grec <span class=hl>néos = nouveau</span> et <span class=hl>lithos = pierre</span>. Période de la pierre nouvelle : outils en <span class=hl>pierre polie</span>, apparition de l'<span class=hl>agriculture et de l'élevage</span>. Commence vers <span class=hl>-8000</span>, se termine vers <span class=hl>-3000</span> avec la naissance de l'écriture."},
+n3:{t:"La révolution néolithique",p:"page 16",f:"Changement profond d'un mode de vie <span class=hl>nomade</span> à un mode de vie <span class=hl>sédentaire</span> (on reste au même endroit) : c'est la <span class=hl>sédentarisation</span> des sociétés."},
+n4:{t:"Çatal Höyük",p:"pages 16 et 17",f:"Site du Néolithique en <span class=hl>Turquie actuelle (Proche-Orient)</span>, occupé vers <span class=hl>-7400</span>. Les hommes vivent dans des <span class=hl>maisons en briques crues</span>, collées les unes aux autres, avec une entrée par le toit (échelles)."},
+n5:{t:"Où et quand ?",p:"page 17",f:"Entre <span class=hl>-10 000 et -3500</span>, à la <span class=hl>fin de la Préhistoire</span>. D'abord au <span class=hl>Proche-Orient</span>, puis sur tous les autres continents. Avec le signe « - » (avant J.-C.), plus le nombre est grand, plus c'est ancien."},
+n6:{t:"Les 7 foyers du Néolithique",p:"page 18",f:"<span class=hl>Proche-Orient, Moyen-Orient, Chine, Mexique, Andes, Nouvelle-Guinée, Afrique sahélienne</span>. Jean Guilaine les appelle des « laboratoires »."},
+n7:{t:"Un processus lent et progressif",p:"page 18",f:"La <span class=hl>transition de la chasse à l'agriculture</span> (= la révolution néolithique) s'est faite <span class=hl>lentement, progressivement</span>, sur des milliers d'années."},
+n8:{t:"Les 3 conséquences",p:"page 18",f:"Ce « tournant essentiel de l'humanité » ouvre les portes de <span class=hl>la ville, de l'écriture et de l'État</span>."},
+n9:{t:"Lire les documents",p:"pages 17 et 18",f:"Texte de <span class=hl>Jean Guilaine</span> (Collège de France), livre <i>Les racines de la Méditerranée et de l'Europe</i>, <span class=hl>2008</span>. Document 1 = <span class=hl>photo des fouilles</span> (ce qu'on a retrouvé). Document 2 = <span class=hl>reconstitution</span> (dessin qui imagine le site)."}
+};
+const V=true,F=false;
+const QZ=[
+{t:"Les mots du cours",s:"Nomade, sédentaire, néos, lithos…",q:[
+["n2","Que veut dire le mot grec « néos » ?",["nouveau","ancien","pierre","feu"],"Néolithique vient du grec néos = nouveau et lithos = pierre."],
+["n2","Que veut dire le mot grec « lithos » ?",["pierre","nouveau","terre","village"],"Lithos = pierre. Néo-lithique = pierre nouvelle."],
+["n2","Le Néolithique, c'est la période de la…",["pierre nouvelle","pierre ancienne","première ville","première écriture"],"Néos (nouveau) + lithos (pierre) = la période de la pierre nouvelle."],
+["n1","Avant le Néolithique, comment vivaient les hommes ?",["ils étaient nomades","ils étaient sédentaires","ils vivaient en ville","ils vivaient dans des États"],"Depuis le début de l'humanité, les hommes ont un mode de vie nomade : ils se déplacent."],
+["n1","Quelles étaient les 3 activités des hommes nomades ?",["la chasse, la pêche et la cueillette","l'agriculture, l'élevage et le commerce","la chasse, l'élevage et l'écriture","la pêche, l'agriculture et la poterie"],"Les nomades vivent de la chasse, de la pêche et de la cueillette. L'agriculture et l'élevage arrivent au Néolithique."],
+["n1","Un nomade est quelqu'un qui reste toujours au même endroit.",F,"Faux : un nomade se déplace. Celui qui reste au même endroit est sédentaire."],
+["n3","Comment appelle-t-on le fait de s'installer durablement au même endroit ?",["la sédentarisation","le nomadisme","la cueillette","la Préhistoire"],"S'installer au même endroit = la sédentarisation. C'est ce qui marque la révolution néolithique."],
+["n3","Complète : la révolution néolithique, c'est le passage d'un mode de vie ___ à un mode de vie ___.",["nomade → sédentaire","sédentaire → nomade","agricole → nomade","en ville → à la campagne"],"Révolution néolithique = changement profond d'un mode de vie nomade à un mode de vie sédentaire."],
+["n2","Quels outils apparaissent au Néolithique ?",["des outils en pierre polie","des outils en fer","des outils en plastique","aucun outil"],"Le Néolithique est la période de la pierre nouvelle : on fabrique des outils en pierre polie."],
+["n2","Quelles deux grandes activités apparaissent au Néolithique ?",["l'agriculture et l'élevage","la chasse et la pêche","la cueillette et la chasse","l'écriture et le commerce"],"Le Néolithique est marqué par l'apparition de l'agriculture et de l'élevage."],
+["n3","La révolution néolithique est un changement profond du mode de vie des hommes.",V,"Vrai : c'est même la définition de ton cours, « changement profond d'un mode de vie nomade à un mode de vie sédentaire »."],
+["n2","Vers quelle date commence le Néolithique ?",["vers -8000","vers -3000","vers -7400","en 2008"],"Le Néolithique commence vers -8000 et se termine vers -3000."],
+["n2","Vers quelle date se termine le Néolithique ?",["vers -3000","vers -8000","vers -10 000","vers -500"],"Il se termine vers -3000, avec la naissance de l'écriture."],
+["n2","Quel événement marque la fin du Néolithique ?",["la naissance de l'écriture","l'apparition de l'agriculture","la découverte du feu","la construction de Çatal Höyük"],"Le Néolithique se termine vers -3000 avec la naissance de l'écriture."],
+["n4","Dans quel pays actuel se trouve Çatal Höyük ?",["la Turquie","l'Égypte","la Chine","le Mexique"],"Çatal Höyük se trouve en Turquie actuelle, au Proche-Orient."],
+["n4","En quoi sont construites les maisons de Çatal Höyük ?",["en briques crues","en pierre polie","en béton","en métal"],"À Çatal Höyük, à partir de -7400, les hommes vivent dans des maisons construites en briques crues."],
+["n1","La cueillette, c'est ramasser des fruits, des graines et des plantes sauvages.",V,"Vrai : la cueillette consiste à ramasser ce que la nature offre, sans l'avoir cultivé."],
+["n3","Quel mot désigne quelqu'un qui vit toujours au même endroit ?",["sédentaire","nomade","chasseur","préhistorique"],"Sédentaire = qui reste au même endroit. Le contraire, c'est nomade."],
+["n8","Selon Jean Guilaine, la révolution néolithique a ouvert les portes…",["de la ville, de l'écriture et de l'État","du fer, de la roue et de la monnaie","de la chasse, de la pêche et de la cueillette","des châteaux, des églises et des rois"],"Le texte dit que cette transformation « allait ouvrir les portes de la ville, de l'écriture, de l'État »."],
+["n5","Où la révolution néolithique est-elle apparue en premier ?",["au Proche-Orient","en Europe","en Amérique","en Australie"],"Elle s'est d'abord manifestée au Proche-Orient, puis s'est étendue aux autres continents."]
+]},
+{t:"Çatal Höyük et les dates",s:"Le site, les documents, la frise",q:[
+["n4","De quelle période date le site de Çatal Höyük ?",["du Néolithique","du Moyen Âge","de l'époque romaine","d'aujourd'hui"],"Le document 1 le dit : « Le site, datant du Néolithique… »."],
+["n4","Vers quelle date le site de Çatal Höyük est-il occupé ?",["vers -7400","vers -3000","vers -10 000","vers 2008"],"Çatal Höyük est occupé vers 7400 avant J.-C. (-7400)."],
+["n5","Que signifie le signe « - » dans « -7400 » ?",["avant Jésus-Christ","après Jésus-Christ","il y a 7400 ans","que la date est fausse"],"-7400 veut dire 7400 ans avant la naissance de Jésus-Christ (on écrit aussi 7400 av. J.-C.)."],
+["n4","Dans quelle grande région se trouve Çatal Höyük ?",["le Proche-Orient","l'Afrique sahélienne","les Andes","la Nouvelle-Guinée"],"Çatal Höyük est en Turquie actuelle, dans la région du Proche-Orient."],
+["n4","À Çatal Höyük, les hommes se déplaçaient sans arrêt et dormaient sous des abris provisoires.",F,"Faux : ils vivent dans des maisons construites en briques crues. Ils sont sédentaires."],
+["n9","Le document 1 de la page 17 est…",["une photographie des fouilles","un dessin de reconstitution","un texte d'historien","une carte"],"Document 1 = photographie des fouilles de Çatal Höyük. On y voit les murs retrouvés par les archéologues."],
+["n9","Le document 2 de la page 17 est…",["une reconstitution du site","une photographie des fouilles","une carte du monde","un texte"],"Document 2 = reconstitution du site de Çatal Höyük : un dessin qui imagine à quoi il ressemblait."],
+["n9","Quelle est la différence entre la photo des fouilles et la reconstitution ?",["la photo montre ce qu'on a retrouvé, la reconstitution imagine le site complet","il n'y a aucune différence","la reconstitution est une photo plus ancienne","la photo a été prise au Néolithique"],"La photo montre les restes réels retrouvés aujourd'hui. La reconstitution est un dessin qui imagine le site entier."],
+["n4","Sur la reconstitution, comment entre-t-on dans les maisons ?",["par le toit, avec des échelles","par une grande porte","par un tunnel","en bateau"],"Sur la reconstitution, on voit des ouvertures sur les toits et des échelles : on entrait par le haut."],
+["n4","Sur la reconstitution, les maisons de Çatal Höyük sont…",["collées les unes aux autres","très éloignées les unes des autres","construites sur l'eau","des tentes"],"Les maisons sont serrées les unes contre les autres, comme un grand bloc."],
+["n5","Entre quelles dates a eu lieu la révolution néolithique ?",["entre -10 000 et -3500","entre -3500 et 0","entre -7400 et 2008","entre -500 et 1500"],"Page 17 : la révolution néolithique a eu lieu entre -10 000 et -3500."],
+["n5","La révolution néolithique a eu lieu à la fin de quelle période ?",["la Préhistoire","l'Antiquité","le Moyen Âge","les Temps modernes"],"Elle a eu lieu à la fin de la Préhistoire."],
+["n5","La révolution néolithique s'est produite en même temps partout dans le monde.",F,"Faux : elle est apparue d'abord au Proche-Orient, puis s'est étendue sur les autres continents."],
+["n5","Après le Proche-Orient, où la révolution néolithique s'est-elle étendue ?",["sur tous les autres continents","nulle part ailleurs","seulement en Europe","seulement en Afrique"],"Elle s'est d'abord manifestée au Proche-Orient, puis s'est étendue sur tous les autres continents."],
+["n5","Quel ordre va du plus ancien au plus récent ?",["-10 000 → -7400 → -3000","-3000 → -7400 → -10 000","-7400 → -10 000 → -3000","-3000 → -10 000 → -7400"],"Avant J.-C., plus le nombre est grand, plus c'est ancien : -10 000, puis -7400, puis -3000."],
+["n5","Quelle date est la plus ancienne ?",["-10 000","-8000","-7400","-3000"],"Avant J.-C., le plus grand nombre est le plus ancien : -10 000."],
+["n2","Qu'est-ce qui apparaît vers -3000 et marque la fin du Néolithique ?",["l'écriture","l'agriculture","l'élevage","la pierre polie"],"La naissance de l'écriture, vers -3000, marque la fin du Néolithique."],
+["n4","Le site de Çatal Höyük montre que des hommes étaient déjà sédentaires vers -7400.",V,"Vrai : ils vivent dans des maisons, au même endroit. C'est la sédentarisation."],
+["n4","Quel changement important montre Çatal Höyük ?",["les hommes vivent dans des maisons : ils deviennent sédentaires","les hommes inventent l'écriture","les hommes construisent des pyramides","les hommes redeviennent nomades"],"Le cours dit : des hommes vivent dans des maisons en briques crues, il y a donc des changements importants dans leur mode de vie."],
+["n9","Qui retrouve et étudie des sites comme Çatal Höyük en faisant des fouilles ?",["les archéologues","les astronautes","les géographes","les architectes"],"Les archéologues fouillent le sol pour retrouver les traces du passé, comme sur la photo du document 1."]
+]},
+{t:"Les foyers et le texte",s:"Page 18 : Jean Guilaine",q:[
+["n6","Qu'est-ce qu'un « foyer » du Néolithique ?",["un endroit où le Néolithique est apparu","un feu de camp","une maison en briques","une famille"],"Un foyer est un lieu où le Néolithique est apparu (Jean Guilaine parle de « laboratoires »)."],
+["n6","Combien de foyers du Néolithique sont cités dans le texte ?",["7","3","5","10"],"Il y en a 7 : Proche-Orient, Moyen-Orient, Chine, Mexique, Andes, Nouvelle-Guinée, Afrique sahélienne."],
+["n6","Lequel de ces lieux est un foyer du Néolithique ?",["la Chine","la France","l'Australie","le Groenland"],"La Chine fait partie des 7 foyers cités dans le texte."],
+["n6","Lequel n'est PAS un foyer cité dans le texte ?",["l'Europe","les Andes","le Mexique","la Nouvelle-Guinée"],"L'Europe n'est pas dans la liste. Les 7 foyers : Proche-Orient, Moyen-Orient, Chine, Mexique, Andes, Nouvelle-Guinée, Afrique sahélienne."],
+["n6","Les Andes se trouvent sur quel continent ?",["l'Amérique du Sud","l'Asie","l'Afrique","l'Europe"],"Les Andes sont une grande chaîne de montagnes d'Amérique du Sud."],
+["n6","Le Mexique se trouve…",["en Amérique","en Asie","en Afrique","en Océanie"],"Le Mexique est en Amérique (Amérique centrale / du Nord)."],
+["n6","Quel foyer africain est cité dans le texte ?",["l'Afrique sahélienne","l'Afrique du Sud","Madagascar","le Maroc"],"Le texte cite l'Afrique sahélienne (la région du Sahel, au sud du Sahara)."],
+["n6","La Nouvelle-Guinée est un foyer du Néolithique.",V,"Vrai : elle est dans la liste du texte. C'est une grande île au nord de l'Australie."],
+["n6","Quel mot Jean Guilaine utilise-t-il pour parler des foyers ?",["des laboratoires","des usines","des capitales","des écoles"],"Il écrit : « Dans les quelques laboratoires où s'opéra cette transition… »."],
+["n7","D'après le texte, comment s'est fait ce changement ?",["lentement et progressivement","en une seule journée","très brutalement","il ne s'est jamais fait"],"Le texte dit : « le processus semble avoir été lent, progressif »."],
+["n7","Quand l'auteur écrit « le processus semble avoir été lent, progressif », de quoi parle-t-il ?",["de la transition de la chasse à l'agriculture : la révolution néolithique","de la naissance de l'écriture","de la construction des villes","de la naissance de l'État"],"Le processus, c'est « cette transition de la chasse à l'agriculture », c'est-à-dire la révolution néolithique."],
+["n8","Quelles sont les 3 conséquences citées dans le texte ?",["la ville, l'écriture, l'État","l'agriculture, l'élevage, la pierre polie","la chasse, la pêche, la cueillette","le feu, la roue, le fer"],"Le texte : « ouvrir les portes de la ville, de l'écriture, de l'État »."],
+["n8","Laquelle n'est PAS une conséquence citée dans le texte ?",["la monnaie","la ville","l'écriture","l'État"],"La monnaie n'est pas citée. Les 3 conséquences sont la ville, l'écriture et l'État."],
+["n8","Selon le texte, la révolution néolithique est l'un des « tournants essentiels de l'humanité ».",V,"Vrai : ce sont les mots exacts de Jean Guilaine."],
+["n9","Qui est l'auteur du texte « La naissance du Néolithique » ?",["Jean Guilaine","Jean de La Fontaine","Jules Ferry","Jean Moulin"],"L'auteur est Jean Guilaine, du Collège de France."],
+["n9","En quelle année le livre de Jean Guilaine a-t-il été publié ?",["2008","-7400","1998","2018"],"Le livre a été publié en 2008 (Fayard, Paris)."],
+["n9","De quel livre vient le texte ?",["Les racines de la Méditerranée et de l'Europe","La naissance du Néolithique","Le grand livre de la Préhistoire","Çatal Höyük"],"« La naissance du Néolithique » est le titre de l'extrait. Le livre s'appelle Les racines de la Méditerranée et de l'Europe."],
+["n7","Que veut dire « transition de la chasse à l'agriculture » ?",["passer peu à peu de la chasse à la culture des champs","arrêter complètement de manger","chasser avec des outils agricoles","partir chasser dans un autre pays"],"Une transition est un passage progressif : les hommes passent peu à peu de la chasse à l'agriculture."],
+["n8","Pourquoi la sédentarisation a-t-elle permis la naissance des villes ?",["en restant au même endroit, les villages ont grandi","parce que les nomades construisaient des villes","parce que l'écriture existait déjà","parce que les villes existaient avant les hommes"],"En s'installant au même endroit, les hommes construisent des villages qui grandissent et deviennent des villes."],
+["n6","Sur une carte, où se trouve le Proche-Orient ?",["à l'est de la mer Méditerranée","en Amérique du Sud","près du pôle Nord","au sud de l'Afrique"],"Le Proche-Orient est à l'est de la Méditerranée (Turquie, Syrie, Liban…)."]
+]},
+{t:"Tout mélangé",s:"Les 3 pages en même temps",q:[
+["n3","Qu'est-ce que la révolution néolithique ?",["un changement profond d'un mode de vie nomade à un mode de vie sédentaire","une guerre entre deux peuples","l'invention de l'écriture","la découverte du feu"],"C'est la définition exacte du cours : changement profond d'un mode de vie nomade à un mode de vie sédentaire."],
+["n2","Le Néolithique est marqué par l'apparition…",["de l'agriculture et de l'élevage","de la chasse et de la cueillette","des voitures","du fer"],"Agriculture et élevage apparaissent au Néolithique. La chasse et la cueillette existaient déjà avant."],
+["n2","Le mot « Néolithique » vient du latin.",F,"Faux : il vient du grec (néos = nouveau, lithos = pierre)."],
+["n4","Des briques « crues », ce sont des briques…",["séchées au soleil, pas cuites au four","cuites au four","en pierre polie","en bois"],"Cru = pas cuit. Les briques crues sont faites de terre et séchées au soleil."],
+["n1","Pourquoi les chasseurs-cueilleurs se déplaçaient-ils ?",["pour trouver leur nourriture (animaux, plantes)","pour visiter le monde","parce qu'ils n'aimaient pas les maisons","pour faire du commerce"],"Leur mode de vie nomade est adapté à leurs activités : ils suivent le gibier et cherchent les plantes à cueillir."],
+["n3","Pourquoi les agriculteurs restent-ils au même endroit ?",["ils doivent s'occuper de leurs champs et attendre les récoltes","ils n'ont plus de jambes","il est interdit de voyager","ils chassent mieux en restant sur place"],"Quand on cultive, il faut rester près de ses champs : l'agriculture entraîne la sédentarisation."],
+["n6","La Chine se trouve…",["en Asie","en Amérique","en Afrique","en Océanie"],"La Chine est un foyer du Néolithique situé en Asie."],
+["n5","La révolution néolithique est apparue d'abord…",["au Proche-Orient","en Chine","au Mexique","dans les Andes"],"Elle s'est d'abord manifestée au Proche-Orient. Les autres foyers sont venus ensuite ou séparément."],
+["n7","D'après Jean Guilaine, les hommes sont passés de la chasse à l'agriculture du jour au lendemain.",F,"Faux : le texte dit que le processus a été « lent, progressif »."],
+["n2","L'élevage, c'est…",["garder et nourrir des animaux","chasser des animaux sauvages","pêcher des poissons","cultiver des céréales"],"Élever = garder des animaux (moutons, chèvres, vaches…) pour leur viande, leur lait, leur laine."],
+["n2","L'agriculture, c'est…",["cultiver la terre pour produire sa nourriture","ramasser des plantes sauvages","chasser dans la forêt","construire des maisons"],"L'agriculture = cultiver. Ramasser des plantes sauvages, c'est la cueillette."],
+["n8","Qu'est-ce que la révolution néolithique a permis ensuite, selon le texte ?",["la ville, l'écriture et l'État","la chasse et la pêche","le retour au nomadisme","la fin de l'agriculture"],"Elle a « ouvert les portes de la ville, de l'écriture, de l'État »."],
+["n7","Combien d'années séparent -10 000 et -3500 ?",["6500 ans","13 500 ans","3500 ans","10 000 ans"],"10 000 - 3500 = 6500 ans. Cela montre que la révolution néolithique a été très lente."],
+["n9","Quelle est la nature du document « La naissance du Néolithique » ?",["un texte d'historien","une photographie","une carte","un dessin"],"C'est un extrait de texte écrit par Jean Guilaine."],
+["n4","Çatal Höyük se trouve en Chine.",F,"Faux : Çatal Höyük est en Turquie, au Proche-Orient."],
+["n2","Qu'est-ce qui marque la fin du Néolithique (et de la Préhistoire) ?",["la naissance de l'écriture","l'apparition de l'élevage","la construction de Çatal Höyük","la pierre polie"],"Le Néolithique se termine vers -3000 avec la naissance de l'écriture."],
+["n6","Quels foyers se trouvent en Amérique ?",["le Mexique et les Andes","la Chine et la Nouvelle-Guinée","le Proche-Orient et le Moyen-Orient","l'Afrique sahélienne"],"Le Mexique et les Andes sont les deux foyers américains."],
+["n6","Quels foyers se trouvent en Asie ?",["le Proche-Orient, le Moyen-Orient et la Chine","le Mexique et les Andes","l'Afrique sahélienne","la Nouvelle-Guinée et le Mexique"],"Proche-Orient, Moyen-Orient et Chine sont en Asie."],
+["n3","Quel indice montre que les hommes de Çatal Höyük sont sédentaires ?",["ils vivent dans des maisons construites en briques","ils chassent des animaux","ils cueillent des fruits","ils se déplacent tout le temps"],"Construire des maisons solides, c'est rester au même endroit : c'est la sédentarisation."],
+["n2","Les outils en pierre polie sont typiques de quelle période ?",["le Néolithique","le Moyen Âge","notre époque","l'Antiquité romaine"],"Le Néolithique est la période de la pierre nouvelle, celle des outils en pierre polie."]
+]},
+{t:"Le défi final",s:"Les questions les plus difficiles",q:[
+["n5","Où apparaît la révolution néolithique dans le monde ?",["d'abord au Proche-Orient, puis sur les autres continents","seulement en Europe","partout en même temps","seulement en Turquie"],"Réponse à la problématique : elle apparaît d'abord au Proche-Orient, puis s'étend sur tous les autres continents."],
+["n2","Combien de temps dure le Néolithique (de -8000 à -3000) ?",["environ 5000 ans","environ 3000 ans","environ 11 000 ans","environ 500 ans"],"8000 - 3000 = 5000 ans."],
+["n5","-3500 est une date plus ancienne que -10 000.",F,"Faux : avant J.-C., plus le nombre est grand, plus c'est ancien. -10 000 est donc plus ancien que -3500."],
+["n8","Jean Guilaine parle d'« autotransformation des sociétés ». Cela veut dire que…",["les sociétés se sont transformées elles-mêmes","un roi a obligé les hommes à changer","des voitures sont apparues","les sociétés ont disparu"],"Auto = soi-même. Les sociétés ont changé d'elles-mêmes, peu à peu."],
+["n6","Quel foyer du Néolithique se trouve en Océanie ?",["la Nouvelle-Guinée","les Andes","le Mexique","la Chine"],"La Nouvelle-Guinée est une île d'Océanie, au nord de l'Australie."],
+["n6","Sur quel continent se trouvent surtout le Proche-Orient et le Moyen-Orient ?",["l'Asie","l'Amérique","l'Océanie","l'Europe du Nord"],"Le Proche-Orient et le Moyen-Orient sont surtout en Asie, à l'est de la Méditerranée."],
+["n1","La pêche faisait partie des activités des nomades avant le Néolithique.",V,"Vrai : chasse, pêche et cueillette."],
+["n4","Quel est l'intrus ? (ce qui ne correspond pas à Çatal Höyük)",["une ville de Chine","la Turquie","vers -7400","des maisons en briques crues"],"Çatal Höyük est en Turquie (Proche-Orient), pas en Chine."],
+["n2","Quelle phrase est juste ?",["Au Néolithique apparaissent l'agriculture, l'élevage et la pierre polie","L'écriture apparaît au début du Néolithique","Le Néolithique commence en 2008","Au Néolithique, les hommes deviennent nomades"],"Agriculture, élevage et pierre polie = Néolithique. L'écriture arrive à la fin, vers -3000."],
+["n3","Quel mot résume le mieux la révolution néolithique ?",["la sédentarisation","le nomadisme","la chasse","le voyage"],"Le cours : la révolution néolithique est marquée par la sédentarisation des sociétés."],
+["n7","La révolution néolithique a pris des milliers d'années.",V,"Vrai : de -10 000 à -3500, et le texte dit que le processus a été « lent, progressif »."],
+["n9","Qui est Jean Guilaine ?",["un historien de la Préhistoire, du Collège de France","un paysan du Néolithique","un roi de Turquie","un explorateur du Mexique"],"C'est un historien spécialiste de la Préhistoire, du Collège de France, qui a écrit le texte en 2008."],
+["n8","Quel est le bon ordre ?",["nomades → sédentarisation → villes, écriture, État","villes → nomades → agriculture","écriture → nomades → sédentarisation","État → chasse → agriculture"],"D'abord les nomades, puis la sédentarisation (Néolithique), puis la ville, l'écriture et l'État."],
+["n5","Un site date de -9000. Est-il dans la période de la révolution néolithique (-10 000 à -3500) ?",["oui, -9000 est entre -10 000 et -3500","non, c'est trop ancien","non, c'est trop récent","impossible de savoir"],"-9000 est plus récent que -10 000 et plus ancien que -3500 : il est bien dans la période."],
+["n4","Vers -7400, à Çatal Höyük, les hommes…",["vivent dans des maisons en briques crues","écrivent des livres","vivent sous des tentes et se déplacent","construisent des châteaux forts"],"À partir de -7400, à Çatal Höyük, des hommes vivent dans des maisons en briques crues."],
+["n6","Proche-Orient, Moyen-Orient, Chine, Mexique, Andes, Nouvelle-Guinée… Quel foyer manque ?",["l'Afrique sahélienne","l'Europe","l'Australie","l'Égypte"],"Le 7e foyer est l'Afrique sahélienne."],
+["n2","L'écriture apparaît au début du Néolithique.",F,"Faux : l'écriture apparaît vers -3000 et marque la FIN du Néolithique."],
+["n9","La photo du document 1 a été prise…",["aujourd'hui, pendant les fouilles","au Néolithique, vers -7400","par Jean Guilaine en -3000","par les habitants de Çatal Höyük"],"Il n'y avait pas d'appareil photo au Néolithique ! La photo a été prise pendant les fouilles, à notre époque."],
+["n3","Comment les hommes du Néolithique transforment-ils leur environnement ?",["ils défrichent pour faire des champs et construisent des villages","ils construisent des routes et des usines","ils ne changent rien","ils plantent des forêts partout"],"Pour cultiver et vivre au même endroit, ils coupent des arbres, créent des champs et bâtissent des maisons."],
+["n8","Pourquoi dit-on que c'est un « tournant essentiel de l'humanité » ?",["parce que cela a mené à la ville, à l'écriture et à l'État","parce que les hommes sont redevenus nomades","parce que la chasse est apparue","parce que c'est arrivé en un jour"],"Ce changement a ouvert « les portes de la ville, de l'écriture, de l'État » : la vie des hommes ne sera plus jamais la même."]
+]}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=()=>{try{return JSON.parse(localStorage.getItem("neo-quiz")||"{}")}catch(e){return{}}};
+const save=d=>{try{localStorage.setItem("neo-quiz",JSON.stringify(d))}catch(e){}};
+let store=load();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S=null;
+
+function roofs(){
+  const svg=$("#roofs");let r=7,out="",x=-20;
+  const rnd=()=>(r=r*16807%2147483647)/2147483647;
+  out+=`<rect x="0" y="118" width="1200" height="12" fill="var(--clay2)"/>`;
+  while(x<1220){
+    const w=60+rnd()*70,h=40+rnd()*60,y=118-h,tone=rnd()>.5?"var(--clay3)":"var(--clay2)";
+    out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${tone}"/><rect x="${x}" y="${y}" width="${w}" height="5" fill="#fff8ef" opacity=".35"/><rect x="${x+w-10}" y="${y}" width="10" height="${h}" fill="#000" opacity=".08"/>`;
+    if(rnd()>.35){const hx=x+w*.3;out+=`<rect x="${hx}" y="${y-2}" width="16" height="6" fill="#3b2414" opacity=".7"/><g stroke="#5a3418" stroke-width="3"><line x1="${hx+3}" y1="${y-26}" x2="${hx+3}" y2="${y+4}"/><line x1="${hx+13}" y1="${y-26}" x2="${hx+13}" y2="${y+4}"/><line x1="${hx+3}" y1="${y-18}" x2="${hx+13}" y2="${y-18}"/><line x1="${hx+3}" y1="${y-9}" x2="${hx+13}" y2="${y-9}"/></g>`}
+    x+=w-4;
+  }
+  svg.innerHTML=out;
+}
+
+function notionCounts(){
+  const c={};Object.values(store).forEach(q=>(q.errs||[]).forEach(n=>c[n]=(c[n]||0)+1));return c;
+}
+function fiche(k,count){
+  const n=N[k];
+  return `<div class="fiche${count===0?" okf":""}"><h3>${n.t}<span>${n.p}${count?` · ${count} erreur${count>1?"s":""}`:""}</span></h3><p>${n.f}</p></div>`;
+}
+function home(){
+  S=null;$("#quiz").hidden=true;$("#home").hidden=false;
+  $("#list").innerHTML=QZ.map((q,i)=>{
+    const st=store[i];
+    const best=st?`Meilleur score : ${st.best}/20 · dernier : ${st.last}/20`:"Pas encore fait";
+    return `<button class="qcard" data-i="${i}"><span class="num">Quiz ${i+1}</span><b>${q.t}</b><small>${q.s}</small><span class="best">${best}</span></button>`;
+  }).join("");
+  document.querySelectorAll(".qcard").forEach(b=>b.onclick=()=>start(+b.dataset.i));
+  const c=notionCounts(),keys=Object.keys(c).sort((a,b)=>c[b]-c[a]);
+  const done=Object.keys(store).length;
+  $("#global").innerHTML=!done?`<p class="muted" style="margin-top:0">Fais un premier quiz : ici s'afficheront les notions où tu t'es trompée, de la plus ratée à la moins ratée.</p>`
+    :!keys.length?`<p style="margin-top:0">Aucune erreur sur tes derniers essais (${done} quiz sur 5). Bravo, continue avec les autres quiz.</p>`
+    :`<p class="muted" style="margin-top:0">D'après ton dernier essai de chaque quiz (${done} sur 5) :</p>`+keys.map(k=>fiche(k,c[k])).join("");
+  $("#allnotions").innerHTML=Object.keys(N).map(k=>fiche(k,c[k]||0)).join("");
+}
+function start(i,only){
+  const qs=QZ[i].q.map((q,k)=>k);
+  S={i,order:shuffle(only||qs),pos:0,score:0,wrong:[],retry:!!only};
+  $("#home").hidden=true;$("#quiz").hidden=false;ask();scrollTo(0,0);
+}
+function ask(){
+  const [n,text,ans,exp]=QZ[S.i].q[S.order[S.pos]];
+  const vf=typeof ans==="boolean";
+  const opts=vf?[{t:"Vrai",ok:ans===true},{t:"Faux",ok:ans===false}]:shuffle(ans.map((t,k)=>({t,ok:k===0})));
+  const tot=S.order.length;
+  $("#quiz").innerHTML=`
+  <div class="top"><span class="t">Quiz ${S.i+1} · ${QZ[S.i].t}${S.retry?" (mes erreurs)":""}</span><button class="link" id="quit">Retour aux quiz</button></div>
+  <div class="bar"><i style="width:${S.pos/tot*100}%"></i></div>
+  <div class="meta"><span>Question ${S.pos+1} sur ${tot}</span><span>${S.score} bonne${S.score>1?"s":""} réponse${S.score>1?"s":""}</span></div>
+  <div class="card">
+    <span class="tag">${N[n].t}</span>
+    <p class="question">${vf?"Vrai ou faux ? ":""}${esc(text)}</p>
+    <div class="choices${vf?" vf":""}">${opts.map((o,k)=>`<button class="ch" data-k="${k}"><span class="k">${vf?o.t[0]:"ABCD"[k]}</span><span>${esc(o.t)}</span></button>`).join("")}</div>
+    <div id="fb"></div>
+  </div>`;
+  $("#quit").onclick=home;
+  document.querySelectorAll(".ch").forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k,good=opts[k].ok,right=opts.find(o=>o.ok).t;
+    document.querySelectorAll(".ch").forEach((x,j)=>{x.disabled=true;if(opts[j].ok)x.classList.add("good");else if(j===k)x.classList.add("bad");else x.classList.add("dim")});
+    if(good)S.score++;else S.wrong.push({q:S.order[S.pos],mine:opts[k].t,right});
+    const last=S.pos===tot-1;
+    $("#fb").innerHTML=good
+      ?`<div class="fb ok"><strong>Bonne réponse !</strong><p>${esc(exp)}</p></div>`
+      :`<div class="fb ko"><strong>Pas tout à fait…</strong><p>La bonne réponse : <b>${esc(right)}</b></p><p>${esc(exp)}</p><p class="rev">À revoir : ${N[n].t} (${N[n].p})</p></div>`;
+    $("#fb").insertAdjacentHTML("beforeend",`<div class="actions"><button class="btn" id="next">${last?"Voir mon résultat":"Question suivante"}</button></div>`);
+    const nx=$("#next");nx.focus();nx.onclick=()=>{S.pos++;last?end():ask()};
+  });
+}
+function end(){
+  const tot=S.order.length,sc=S.score,i=S.i;
+  if(!S.retry){
+    const prev=store[i]||{best:0};
+    store[i]={best:Math.max(prev.best,sc),last:sc,errs:S.wrong.map(w=>QZ[i].q[w.q][0])};save(store);
+  }
+  const c={};S.wrong.forEach(w=>{const n=QZ[i].q[w.q][0];c[n]=(c[n]||0)+1});
+  const keys=Object.keys(c).sort((a,b)=>c[b]-c[a]);
+  const r=sc/tot;
+  const msg=r===1?"Parfait, tu maîtrises ce quiz !":r>=.8?"Très bien, il reste juste quelques points à revoir.":r>=.5?"C'est un bon début. Relis les fiches roses ci-dessous puis refais tes erreurs.":"Il faut encore réviser. Relis les pages du cours avec les fiches ci-dessous, puis recommence.";
+  $("#quiz").innerHTML=`
+  <div class="top"><span class="t">Quiz ${i+1} · ${QZ[i].t}${S.retry?" (mes erreurs)":""}</span><button class="link" id="quit">Retour aux quiz</button></div>
+  <div class="card">
+    <div class="score"><span class="big">${sc}<small>/${tot}</small></span><p style="margin:0;font-size:19px;font-weight:700;flex:1;min-width:200px">${msg}</p></div>
+    ${keys.length?`<h2>Ce que tu dois re-réviser</h2>${keys.map(k=>fiche(k,c[k])).join("")}
+    <h2 style="margin-top:26px">Tes erreurs et leur correction</h2>
+    <ul class="errs">${S.wrong.map(w=>{const q=QZ[i].q[w.q];return `<li><b>${esc(q[1])}</b><span class="mine">${esc(w.mine)}</span> → <span class="ans">${esc(w.right)}</span><br><span class="muted">${esc(q[3])}</span></li>`}).join("")}</ul>`
+    :`<p>Aucune erreur. Tu peux passer au quiz suivant.</p>`}
+    <div class="actions">
+      ${keys.length?`<button class="btn alt" id="redo">Refaire seulement mes erreurs</button>`:""}
+      <button class="btn alt" id="again">Recommencer ce quiz</button>
+      ${i<QZ.length-1?`<button class="btn" id="nextq">Quiz suivant</button>`:`<button class="btn" id="back">Voir mon bilan</button>`}
+    </div>
+  </div>`;
+  const wrongIdx=S.wrong.map(w=>w.q);
+  $("#quit").onclick=home;
+  $("#again").onclick=()=>start(i);
+  if($("#redo"))$("#redo").onclick=()=>start(i,wrongIdx);
+  if($("#nextq"))$("#nextq").onclick=()=>start(i+1);
+  if($("#back"))$("#back").onclick=home;
+  scrollTo(0,0);
+}
+roofs();home();
+}
+</script>
+
+</html>
